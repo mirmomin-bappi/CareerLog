@@ -1,0 +1,50 @@
+:root {
+    --cl-navy: #1b2a4a;
+    --cl-accent: #2f5496;
+}
+
+.bg-navy {
+    background-color: var(--cl-navy) !important;
+}
+
+.kpi-card {
+    border: none;
+    border-left: 4px solid var(--cl-accent);
+    transition: transform 0.15s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+}
+
+.badge.bg-purple {
+    background-color: #6f42c1 !important;
+    color: #fff;
+}
+
+.timeline {
+    position: relative;
+    padding-left: 1.5rem;
+    border-left: 2px solid #dee2e6;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 1rem;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -1.87rem;
+    top: 0.35rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--cl-accent);
+    border: 2px solid #fff;
+}
+
+.table td, .table th {
+    vertical-align: middle;
+}
