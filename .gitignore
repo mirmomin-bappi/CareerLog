@@ -1,0 +1,23 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# PHP / Dependencies / Logs
+vendor/
+*.log
+storage/logs/
+
+# Temporary Benchmark & SQL Dumps
+benchmarks/results/*.tmp
+*.sql.bak
+*.dump
