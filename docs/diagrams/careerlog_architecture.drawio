@@ -1,0 +1,66 @@
+<mxfile host="app.diagrams.net" modified="2026-12-05T06:55:00.000Z" agent="CareerLog" version="24.7.17">
+  <diagram id="arch-careerlog" name="CareerLog 3-Tier Architecture">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="CareerLog — Three-Tier System Architecture (Core PHP PDO + MySQL 8.4)" style="text;html=1;fontSize=20;fontStyle=1;fontColor=#1F3864;align=center;" vertex="1" parent="1">
+          <mxGeometry x="150" y="20" width="900" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Tier 1: Presentation Layer -->
+        <mxCell id="tier1" value="Tier 1: Presentation Layer (Browser / Laravel Herd Web Root)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#1F3864;strokeWidth=2;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="100" y="90" width="1000" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="p1" value="&lt;b&gt;Bootstrap 5 UI Templates&lt;/b&gt;&lt;br/&gt;views/{dashboard,companies,jobs,&lt;br/&gt;applications,interviews,analytics}/&lt;br/&gt;(Zero SQL · Escaped via e())" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2F5496;" vertex="1" parent="tier1">
+          <mxGeometry x="40" y="45" width="280" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="p2" value="&lt;b&gt;Client-Side JS (app.js)&lt;/b&gt;&lt;br/&gt;Dynamic EERM Subtype Toggles&lt;br/&gt;(TECHNICAL vs HR) &amp; Confirmations" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2F5496;" vertex="1" parent="tier1">
+          <mxGeometry x="360" y="45" width="280" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="p3" value="&lt;b&gt;Chart.js Visualizations&lt;/b&gt;&lt;br/&gt;public/assets/js/charts.js&lt;br/&gt;Doughnut, Funnel, Rolling Trends, Skills" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2F5496;" vertex="1" parent="tier1">
+          <mxGeometry x="680" y="45" width="280" height="90" as="geometry"/>
+        </mxCell>
+
+        <!-- Tier 2: Application Layer -->
+        <mxCell id="tier2" value="Tier 2: Application Layer (Core PHP 8.3/8.4 · Nginx via Laravel Herd)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#6F42C1;strokeWidth=2;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="100" y="300" width="1000" height="210" as="geometry"/>
+        </mxCell>
+        <mxCell id="a1" value="&lt;b&gt;Front Controller &amp; Security&lt;/b&gt;&lt;br/&gt;public/index.php + src/Helpers/&lt;br/&gt;CSRF Verification · Security Headers&lt;br/&gt;Flash + Old Input · Exception Guard" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6F42C1;" vertex="1" parent="tier2">
+          <mxGeometry x="40" y="45" width="280" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="a2" value="&lt;b&gt;Controllers &amp; ValidationService&lt;/b&gt;&lt;br/&gt;Dashboard, Company, Job, Application,&lt;br/&gt;Interview, Analytics Controllers&lt;br/&gt;Domain Validation &amp; Input Sanitization" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6F42C1;" vertex="1" parent="tier2">
+          <mxGeometry x="360" y="45" width="280" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="a3" value="&lt;b&gt;PDO Repositories &amp; Config&lt;/b&gt;&lt;br/&gt;src/Repositories/ + config/database.php&lt;br/&gt;Native Prepared Statements&lt;br/&gt;(ATTR_EMULATE_PREPARES = false)&lt;br/&gt;ACID Transactions &amp; .env Secrets" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6F42C1;" vertex="1" parent="tier2">
+          <mxGeometry x="680" y="45" width="280" height="130" as="geometry"/>
+        </mxCell>
+
+        <!-- Tier 3: Database Layer -->
+        <mxCell id="tier3" value="Tier 3: Database Layer (MySQL 8.4 Community Server · InnoDB · careerlog_db)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#198754;strokeWidth=2;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="100" y="560" width="1000" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="d1" value="&lt;b&gt;10 Normalized Tables (3NF/BCNF)&lt;/b&gt;&lt;br/&gt;PK · FK (RESTRICT/CASCADE)&lt;br/&gt;UNIQUE · CHECK Constraints&lt;br/&gt;M:N job_skills · EERM Subtypes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#198754;" vertex="1" parent="tier3">
+          <mxGeometry x="40" y="45" width="280" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="d2" value="&lt;b&gt;Programmability &amp; Views&lt;/b&gt;&lt;br/&gt;5 Triggers (Audit + Disjoint Guards)&lt;br/&gt;2 ACID Stored Procedures&lt;br/&gt;3 Views · CTEs &amp; Window Functions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#198754;" vertex="1" parent="tier3">
+          <mxGeometry x="360" y="45" width="280" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="d3" value="&lt;b&gt;Indexing &amp; Benchmarks&lt;/b&gt;&lt;br/&gt;B+Tree Composite &amp; Covering Indexes&lt;br/&gt;FULLTEXT Index · EXPLAIN ANALYZE&lt;br/&gt;Synthetic 1k / 10k / 100k Harness" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#198754;" vertex="1" parent="tier3">
+          <mxGeometry x="680" y="45" width="280" height="120" as="geometry"/>
+        </mxCell>
+
+        <!-- Inter-tier Arrows -->
+        <mxCell id="c1" value="HTTP GET/POST (HTML + JSON)" style="endArrow=classic;startArrow=classic;html=1;strokeColor=#1F3864;strokeWidth=2;" edge="1" parent="1" source="tier1" target="tier2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2" value="PHP PDO (TCP 127.0.0.1:3306 · Parameterized SQL &amp; CALL)" style="endArrow=classic;startArrow=classic;html=1;strokeColor=#198754;strokeWidth=2;" edge="1" parent="1" source="tier2" target="tier3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3" style="endArrow=classic;html=1;strokeColor=#6F42C1;strokeWidth=1.5;" edge="1" parent="tier2" source="a1" target="a2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="c4" style="endArrow=classic;html=1;strokeColor=#6F42C1;strokeWidth=1.5;" edge="1" parent="tier2" source="a2" target="a3"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
