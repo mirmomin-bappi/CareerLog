@@ -25,8 +25,8 @@ $pageTitle     = $pageTitle ?? 'CareerLog';
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="assets/css/app.css" rel="stylesheet">
-    <link href="assets/css/motion-primitives.css" rel="stylesheet">
+    <link href="assets/css/app.css?v=20261211" rel="stylesheet">
+    <link href="assets/css/motion-primitives.css?v=20261211" rel="stylesheet">
 </head>
 <body>
 <div class="cl-shell">
@@ -40,7 +40,7 @@ $pageTitle     = $pageTitle ?? 'CareerLog';
             </div>
         </a>
 
-        <nav class="d-flex flex-row flex-lg-column gap-1 overflow-auto pb-2 pb-lg-0">
+        <nav class="d-flex flex-row flex-lg-column gap-1 overflow-auto pb-1 pb-lg-0 flex-nowrap">
             <a class="cl-nav-link <?= $activePage === 'dashboard' ? 'active' : '' ?>" href="<?= e(url('dashboard')) ?>">
                 <i class="bi bi-speedometer2"></i><span>Dashboard</span>
             </a>
@@ -104,8 +104,8 @@ $pageTitle     = $pageTitle ?? 'CareerLog';
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="assets/js/motion-primitives.js"></script>
-<script src="assets/js/app.js"></script>
-<script src="assets/js/charts.js"></script>
+<script src="assets/js/motion-primitives.js?v=20261211"></script>
+<script src="assets/js/app.js?v=20261211"></script>
+<script src="assets/js/charts.js?v=20261211"></script>
 </body>
 </html>
