@@ -7,7 +7,9 @@ namespace CareerLog\Controllers;
 use CareerLog\Helpers\Flash;
 use CareerLog\Helpers\Input;
 use CareerLog\Helpers\View;
+use CareerLog\Repositories\ApplicationRepository;
 use CareerLog\Repositories\CompanyRepository;
+use CareerLog\Repositories\JobRepository;
 use CareerLog\Services\ValidationService;
 
 final class CompanyController
@@ -18,22 +20,31 @@ final class CompanyController
         'Mid-Market (251-1000)',
         'Enterprise (1000+)',
     ];
+    private const WORK_MODES       = ['On-site', 'Hybrid', 'Remote'];
+    private const EMPLOYMENT_TYPES = ['Full-time', 'Part-time', 'Contract', 'Internship'];
 
     private CompanyRepository $repo;
+    private JobRepository $jobs;
+    private ApplicationRepository $apps;
 
     public function __construct()
     {
         $this->repo = new CompanyRepository();
+        $this->jobs = new JobRepository();
+        $this->apps = new ApplicationRepository();
     }
 
     public function handle(string $action, string $method): void
     {
         if ($method === 'POST') {
             match ($action) {
-                'store'  => $this->store(),
-                'update' => $this->update(),
-                'delete' => $this->delete(),
-                default  => redirect(url('companies')),
+                'store'                   => $this->store(),
+                'update'                  => $this->update(),
+                'delete'                  => $this->delete(),
+                'quick_add_job'           => $this->quickAddJob(),
+                'quick_add_app'           => $this->quickAddApp(),
+                'quick_update_app_status' => $this->quickUpdateAppStatus(),
+                default                   => redirect(url('companies')),
             };
         }
 
@@ -69,11 +80,19 @@ final class CompanyController
         $old = Flash::consumeOld();
         $formData = $company ? array_merge($company, $old) : ($old !== [] ? $old : null);
 
+        $companyJobs = $company ? $this->jobs->search(['company_id' => (int) $company['company_id']], 1, 50)['rows'] : [];
+        $companyApps = $company ? $this->apps->search(['company_id' => (int) $company['company_id']], 1, 50)['rows'] : [];
+
         View::render('companies/form', [
-            'pageTitle'  => $company ? 'Edit Company' : 'Add Company',
-            'activePage' => 'companies',
-            'company'    => $formData,
-            'sizes'      => self::SIZES,
+            'pageTitle'       => $company ? 'Edit Company' : 'Add Company',
+            'activePage'      => 'companies',
+            'company'         => $formData,
+            'sizes'           => self::SIZES,
+            'workModes'       => self::WORK_MODES,
+            'employmentTypes' => self::EMPLOYMENT_TYPES,
+            'companyJobs'     => $companyJobs,
+            'companyApps'     => $companyApps,
+            'statuses'        => $company ? $this->apps->listStatuses() : [],
         ]);
     }
 
@@ -116,6 +135,75 @@ final class CompanyController
             Flash::set('success', 'Company deleted.');
         }
         redirect(url('companies'));
+    }
+
+    private function quickAddJob(): void
+    {
+        $companyId = Input::positiveInt($_POST, 'company_id');
+        $title     = Input::string($_POST, 'title');
+        $location  = Input::string($_POST, 'location');
+
+        if ($companyId <= 0 || $title === '') {
+            Flash::set('danger', 'Job title is required to add a job.');
+            redirect(url('companies', ['action' => 'edit', 'id' => $companyId]));
+        }
+
+        $company = $this->repo->find($companyId);
+        $this->jobs->createWithSkills([
+            'company_id'      => $companyId,
+            'title'           => $title,
+            'location'        => $location !== '' ? $location : (string) ($company['headquarters_city'] ?? 'Kyoto'),
+            'work_mode'       => Input::enum($_POST, 'work_mode', self::WORK_MODES, 'Hybrid'),
+            'employment_type' => Input::enum($_POST, 'employment_type', self::EMPLOYMENT_TYPES, 'Full-time'),
+            'salary_min'      => null,
+            'salary_max'      => null,
+            'currency'        => 'JPY',
+            'posted_date'     => date('Y-m-d'),
+            'deadline_date'   => null,
+            'posting_url'     => null,
+            'description'     => null,
+        ], []);
+
+        Flash::set('success', 'Job "' . $title . '" added under this company.');
+        redirect(url('companies', ['action' => 'edit', 'id' => $companyId]));
+    }
+
+    private function quickAddApp(): void
+    {
+        $companyId = Input::positiveInt($_POST, 'company_id');
+        $jobId     = Input::positiveInt($_POST, 'job_id');
+        $date      = Input::string($_POST, 'applied_date', date('Y-m-d'));
+
+        if ($companyId <= 0 || $jobId <= 0) {
+            Flash::set('danger', 'Please select a job position to create an application.');
+            redirect(url('companies', ['action' => 'edit', 'id' => $companyId]));
+        }
+
+        $this->apps->submitViaProcedure([
+            'job_id'             => $jobId,
+            'applied_date'       => $date,
+            'application_source' => 'Company Portal',
+            'priority'           => 'Medium',
+            'resume_version'     => null,
+            'expected_salary'    => null,
+            'notes'              => null,
+        ]);
+
+        Flash::set('success', 'Application added under this company (audited by MySQL trigger).');
+        redirect(url('companies', ['action' => 'edit', 'id' => $companyId]));
+    }
+
+    private function quickUpdateAppStatus(): void
+    {
+        $companyId = Input::positiveInt($_POST, 'company_id');
+        $appId     = Input::positiveInt($_POST, 'application_id');
+        $statusId  = Input::positiveInt($_POST, 'status_id');
+
+        if ($appId > 0 && $statusId > 0) {
+            $this->apps->updateStatus($appId, $statusId, 'Updated from Company Edit page');
+            Flash::set('success', 'Application status updated (Offers count & audit history updated automatically).');
+        }
+        redirect(url('companies', ['action' => 'edit', 'id' => $companyId]));
     }
 
     private function extractInput(): array
