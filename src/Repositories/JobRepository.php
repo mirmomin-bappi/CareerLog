@@ -117,6 +117,19 @@ final class JobRepository
         return $row ?: null;
     }
 
+    public function findByCompanyAndTitle(int $companyId, string $title): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT * FROM jobs WHERE company_id = :company_id AND title = :title LIMIT 1'
+        );
+        $stmt->execute([
+            ':company_id' => $companyId,
+            ':title'      => $title,
+        ]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
     public function createWithSkills(array $data, array $skillIds): int
     {
         $this->pdo->beginTransaction();

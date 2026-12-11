@@ -106,6 +106,18 @@ final class ApplicationController
             redirect(url('applications'));
         }
 
+        if ($app !== null) {
+            $summary = $this->apps->findSummary((int) $app['application_id']);
+            if ($summary !== null) {
+                $app['company_name']     = $summary['company_name'];
+                $app['company_industry'] = $summary['industry'];
+                $app['job_title']        = $summary['job_title'];
+                $app['job_location']     = $summary['job_location'];
+                $app['work_mode']        = $summary['work_mode'];
+                $app['employment_type']  = $summary['employment_type'];
+            }
+        }
+
         $old = Flash::consumeOld();
         $formData = $app ? array_merge($app, $old) : ($old !== [] ? $old : null);
 
@@ -113,11 +125,11 @@ final class ApplicationController
             'pageTitle'       => $app ? 'Edit Application' : 'New Application',
             'activePage'      => 'applications',
             'application'     => $formData,
+            'companies'       => $this->companies->listOptions(),
             'jobs'            => $this->jobs->listOptions(),
             'statuses'        => $this->apps->listStatuses(),
             'sources'         => self::SOURCES,
             'priorities'      => self::PRIORITIES,
-            'companySizes'    => self::COMPANY_SIZES,
             'workModes'       => self::WORK_MODES,
             'employmentTypes' => self::EMPLOYMENT_TYPES,
         ]);
@@ -125,24 +137,18 @@ final class ApplicationController
 
     private function store(): void
     {
-        $data = $this->extractInput();
-        $errors = [];
-
-        if (($_POST['job_id'] ?? '') === '__new__') {
-            $data['job_id'] = $this->validateNewCompanyAndJob($errors);
-        }
-
+        $data   = $this->extractInput();
+        $errors = $this->validateCompanyAndJobInputs();
+        $data['job_id'] = 1; // placeholder for application validation
         $errors = array_merge($errors, ValidationService::validateApplication($data));
+
         if ($errors !== []) {
             Flash::setOld($_POST);
             Flash::set('danger', implode(' ', $errors));
             redirect(url('applications', ['action' => 'create']));
         }
 
-        if (($_POST['job_id'] ?? '') === '__new__') {
-            $data['job_id'] = $this->createCompanyAndJob();
-        }
-
+        $data['job_id'] = $this->findOrCreateJobFromInputs();
         $newId = $this->apps->submitViaProcedure($data);
         Flash::set('success', 'Application submitted (initial status logged automatically by MySQL trigger).');
         redirect(url('applications', ['action' => 'show', 'id' => $newId]));
@@ -154,23 +160,18 @@ final class ApplicationController
         $data = $this->extractInput();
         $data['status_id'] = Input::positiveInt($_POST, 'status_id');
         $note = Input::nullableString($_POST, 'status_change_note');
-        $errors = [];
 
-        if (($_POST['job_id'] ?? '') === '__new__') {
-            $data['job_id'] = $this->validateNewCompanyAndJob($errors);
-        }
-
+        $errors = $this->validateCompanyAndJobInputs();
+        $data['job_id'] = 1;
         $errors = array_merge($errors, ValidationService::validateApplication($data));
+
         if ($id <= 0 || $data['status_id'] <= 0 || $errors !== []) {
             Flash::setOld($_POST);
             Flash::set('danger', implode(' ', $errors ?: ['Invalid application data.']));
             redirect(url('applications', ['action' => 'edit', 'id' => $id]));
         }
 
-        if (($_POST['job_id'] ?? '') === '__new__') {
-            $data['job_id'] = $this->createCompanyAndJob();
-        }
-
+        $data['job_id'] = $this->findOrCreateJobFromInputs();
         $this->apps->update($id, $data, $note);
         Flash::set('success', 'Application updated.');
         redirect(url('applications', ['action' => 'show', 'id' => $id]));
@@ -212,30 +213,56 @@ final class ApplicationController
         ];
     }
 
-    private function extractNewCompanyInput(): array
+    /** @return string[] */
+    private function validateCompanyAndJobInputs(): array
     {
-        return [
-            'name'              => Input::string($_POST, 'new_company_name'),
-            'industry'          => Input::string($_POST, 'new_company_industry'),
-            'headquarters_city' => Input::string($_POST, 'new_company_city'),
-            'country'           => Input::string($_POST, 'new_company_country', 'Japan'),
-            'company_size'      => Input::enum($_POST, 'new_company_size', self::COMPANY_SIZES, 'SME (51-250)'),
-            'website_url'       => Input::nullableString($_POST, 'new_company_website'),
-            'notes'             => null,
-        ];
+        $errors = [];
+        if (Input::string($_POST, 'company_name') === '') {
+            $errors[] = 'Company name is required.';
+        }
+        if (Input::string($_POST, 'job_title') === '') {
+            $errors[] = 'Job position / title is required.';
+        }
+        return $errors;
     }
 
-    private function extractNewJobInput(int $companyId): array
+    private function findOrCreateJobFromInputs(): int
     {
-        $city = Input::string($_POST, 'new_company_city');
-        $location = Input::string($_POST, 'new_job_location');
+        $companyName = Input::string($_POST, 'company_name');
+        $jobTitle    = Input::string($_POST, 'job_title');
+        $location    = Input::string($_POST, 'job_location');
+        $industry    = Input::string($_POST, 'company_industry');
+        $workMode    = Input::enum($_POST, 'work_mode', self::WORK_MODES, 'Hybrid');
+        $empType     = Input::enum($_POST, 'employment_type', self::EMPLOYMENT_TYPES, 'Full-time');
 
-        return [
+        $existingCompany = $this->companies->findByName($companyName);
+        if ($existingCompany !== null) {
+            $companyId = (int) $existingCompany['company_id'];
+            $defaultCity = (string) $existingCompany['headquarters_city'];
+        } else {
+            $defaultCity = $location !== '' ? $location : 'Kyoto';
+            $companyId = $this->companies->create([
+                'name'              => $companyName,
+                'industry'          => $industry !== '' ? $industry : 'Technology',
+                'headquarters_city' => $defaultCity,
+                'country'           => 'Japan',
+                'company_size'      => 'SME (51-250)',
+                'website_url'       => null,
+                'notes'             => null,
+            ]);
+        }
+
+        $existingJob = $this->jobs->findByCompanyAndTitle($companyId, $jobTitle);
+        if ($existingJob !== null) {
+            return (int) $existingJob['job_id'];
+        }
+
+        return $this->jobs->createWithSkills([
             'company_id'      => $companyId,
-            'title'           => Input::string($_POST, 'new_job_title'),
-            'location'        => $location !== '' ? $location : $city,
-            'work_mode'       => Input::enum($_POST, 'new_job_work_mode', self::WORK_MODES, 'Hybrid'),
-            'employment_type' => Input::enum($_POST, 'new_job_employment_type', self::EMPLOYMENT_TYPES, 'Full-time'),
+            'title'           => $jobTitle,
+            'location'        => $location !== '' ? $location : $defaultCity,
+            'work_mode'       => $workMode,
+            'employment_type' => $empType,
             'salary_min'      => null,
             'salary_max'      => null,
             'currency'        => 'JPY',
@@ -243,30 +270,6 @@ final class ApplicationController
             'deadline_date'   => null,
             'posting_url'     => null,
             'description'     => null,
-        ];
-    }
-
-    /** @param string[] $errors */
-    private function validateNewCompanyAndJob(array &$errors): int
-    {
-        $companyData = $this->extractNewCompanyInput();
-        $jobData     = $this->extractNewJobInput(1);
-        $errors      = array_merge(
-            $errors,
-            ValidationService::validateCompany($companyData),
-            ValidationService::validateJob($jobData)
-        );
-        // Return placeholder positive ID so validateApplication() does not add a redundant job_id error
-        return 1;
-    }
-
-    private function createCompanyAndJob(): int
-    {
-        $companyData = $this->extractNewCompanyInput();
-        $existing = $this->companies->findByNameAndCity($companyData['name'], $companyData['headquarters_city']);
-        $companyId = $existing ? (int) $existing['company_id'] : $this->companies->create($companyData);
-
-        $jobData = $this->extractNewJobInput($companyId);
-        return $this->jobs->createWithSkills($jobData, []);
+        ], []);
     }
 }

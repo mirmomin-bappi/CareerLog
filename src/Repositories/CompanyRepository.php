@@ -72,6 +72,14 @@ final class CompanyRepository
         return $row ?: null;
     }
 
+    public function findByName(string $name): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM companies WHERE name = :name LIMIT 1');
+        $stmt->execute([':name' => $name]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
     public function create(array $data): int
     {
         $stmt = $this->pdo->prepare(
