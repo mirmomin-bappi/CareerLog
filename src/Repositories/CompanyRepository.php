@@ -62,6 +62,16 @@ final class CompanyRepository
         return $row ?: null;
     }
 
+    public function findByNameAndCity(string $name, string $city): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT * FROM companies WHERE name = :name AND headquarters_city = :city LIMIT 1'
+        );
+        $stmt->execute([':name' => $name, ':city' => $city]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
     public function create(array $data): int
     {
         $stmt = $this->pdo->prepare(

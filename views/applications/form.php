@@ -22,15 +22,85 @@ $actionUrl = url('applications', ['action' => $isEdit ? 'update' : 'store']);
 
             <div class="row g-3">
                 <div class="col-12">
-                    <label class="form-label fw-semibold">Job Position *</label>
-                    <select name="job_id" class="form-select" required>
+                    <label class="form-label fw-semibold" for="job_id">Job Position *</label>
+                    <?php $selectedJob = (string) ($application['job_id'] ?? ''); ?>
+                    <select id="job_id" name="job_id" class="form-select" required>
                         <option value="">Select job position...</option>
                         <?php foreach ($jobs as $j): ?>
-                            <option value="<?= (int) $j['job_id'] ?>" <?= (int) ($application['job_id'] ?? 0) === (int) $j['job_id'] ? 'selected' : '' ?>>
+                            <option value="<?= (int) $j['job_id'] ?>" <?= $selectedJob === (string) $j['job_id'] ? 'selected' : '' ?>>
                                 <?= e($j['company_name']) ?> — <?= e($j['title']) ?> (<?= e($j['location']) ?>)
                             </option>
                         <?php endforeach; ?>
+                        <option value="__new__" <?= $selectedJob === '__new__' ? 'selected' : '' ?>>
+                            + Add New Company &amp; Job Position...
+                        </option>
                     </select>
+                </div>
+
+                <!-- Inline New Company & Job Panel (shown when "+ Add New Company & Job Position..." is selected) -->
+                <div id="new-company-job-fields" class="col-12 <?= $selectedJob === '__new__' ? '' : 'd-none' ?>">
+                    <div class="border rounded p-3 bg-light">
+                        <h6 class="fw-bold text-primary mb-3">
+                            <i class="bi bi-building-add me-1"></i>New Company &amp; Job Position Details
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Company Name *</label>
+                                <input type="text" name="new_company_name" data-new-required class="form-control form-control-sm" maxlength="150" placeholder="e.g., Kyoto Robotics Inc." value="<?= e($application['new_company_name'] ?? '') ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Industry *</label>
+                                <input type="text" name="new_company_industry" data-new-required class="form-control form-control-sm" maxlength="100" placeholder="e.g., Cloud &amp; SaaS, FinTech" value="<?= e($application['new_company_industry'] ?? '') ?>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Headquarters City *</label>
+                                <input type="text" name="new_company_city" data-new-required class="form-control form-control-sm" maxlength="100" placeholder="e.g., Kyoto" value="<?= e($application['new_company_city'] ?? '') ?>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Country</label>
+                                <input type="text" name="new_company_country" class="form-control form-control-sm" maxlength="100" value="<?= e($application['new_company_country'] ?? 'Japan') ?>">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Company Size</label>
+                                <select name="new_company_size" class="form-select form-select-sm">
+                                    <?php foreach ($companySizes as $cs): ?>
+                                        <option value="<?= e($cs) ?>" <?= ($application['new_company_size'] ?? 'SME (51-250)') === $cs ? 'selected' : '' ?>><?= e($cs) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Company Website URL</label>
+                                <input type="url" name="new_company_website" class="form-control form-control-sm" maxlength="255" placeholder="https://example.com" value="<?= e($application['new_company_website'] ?? '') ?>">
+                            </div>
+
+                            <div class="col-12"><hr class="my-1"></div>
+
+                            <div class="col-md-5">
+                                <label class="form-label small fw-semibold">Job Title *</label>
+                                <input type="text" name="new_job_title" data-new-required class="form-control form-control-sm" maxlength="150" placeholder="e.g., Backend PHP Engineer" value="<?= e($application['new_job_title'] ?? '') ?>">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold">Job Location</label>
+                                <input type="text" name="new_job_location" class="form-control form-control-sm" maxlength="120" placeholder="Defaults to city" value="<?= e($application['new_job_location'] ?? '') ?>">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold">Work Mode</label>
+                                <select name="new_job_work_mode" class="form-select form-select-sm">
+                                    <?php foreach ($workModes as $wm): ?>
+                                        <option value="<?= e($wm) ?>" <?= ($application['new_job_work_mode'] ?? 'Hybrid') === $wm ? 'selected' : '' ?>><?= e($wm) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold">Type</label>
+                                <select name="new_job_employment_type" class="form-select form-select-sm">
+                                    <?php foreach ($employmentTypes as $et): ?>
+                                        <option value="<?= e($et) ?>" <?= ($application['new_job_employment_type'] ?? 'Full-time') === $et ? 'selected' : '' ?>><?= e($et) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label fw-semibold">Applied Date *</label>

@@ -20,6 +20,23 @@ document.addEventListener('DOMContentLoaded', () => {
         syncInterviewSubtypes();
     }
 
+    const jobSelect = document.getElementById('job_id');
+    const newCompanyJobPanel = document.getElementById('new-company-job-fields');
+
+    function syncNewCompanyJobPanel() {
+        if (!jobSelect || !newCompanyJobPanel) return;
+        const isNew = jobSelect.value === '__new__';
+        newCompanyJobPanel.classList.toggle('d-none', !isNew);
+        newCompanyJobPanel.querySelectorAll('[data-new-required]').forEach((el) => {
+            el.required = isNew;
+        });
+    }
+
+    if (jobSelect) {
+        jobSelect.addEventListener('change', syncNewCompanyJobPanel);
+        syncNewCompanyJobPanel();
+    }
+
     document.querySelectorAll('form[data-confirm]').forEach((form) => {
         form.addEventListener('submit', (e) => {
             const msg = form.getAttribute('data-confirm') || 'Are you sure?';
