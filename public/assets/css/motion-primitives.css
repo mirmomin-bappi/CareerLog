@@ -1,0 +1,129 @@
+/* ============================================================================
+ * CareerLog Motion Primitives (Vanilla CSS port of ibelick/motion-primitives)
+ * Primitives: In-View Blur-Fade, Text Effect, Spotlight Card, Magnetic Button,
+ *             Border Trail accent, and reduced-motion accessibility support.
+ * ============================================================================ */
+
+:root {
+    --mp-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --mp-spotlight-color: rgba(79, 70, 229, 0.14);
+}
+
+[data-bs-theme="dark"] {
+    --mp-spotlight-color: rgba(56, 189, 248, 0.16);
+}
+
+/* 1. In-View Blur-Fade Entrance */
+[data-mp-inview] {
+    opacity: 0;
+    transform: translateY(14px) scale(0.99);
+    filter: blur(5px);
+    transition:
+        opacity 0.55s var(--mp-ease-spring),
+        transform 0.55s var(--mp-ease-spring),
+        filter 0.55s var(--mp-ease-spring);
+    transition-delay: var(--mp-delay, 0ms);
+    will-change: opacity, transform, filter;
+}
+
+[data-mp-inview].mp-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+}
+
+/* 2. Text Effect (Word Blur-Fade) */
+.mp-word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+    animation: mpWordIn 0.5s var(--mp-ease-spring) forwards;
+    animation-delay: var(--mp-word-delay, 0ms);
+}
+
+@keyframes mpWordIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+/* 3. Spotlight Card (Cursor-Tracking Radial Glow) */
+[data-mp-spotlight] {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s var(--mp-ease-spring), box-shadow 0.25s var(--mp-ease-spring), border-color 0.25s ease;
+}
+
+[data-mp-spotlight]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    background: radial-gradient(
+        260px circle at var(--mp-x, 50%) var(--mp-y, 50%),
+        var(--mp-spotlight-color),
+        transparent 70%
+    );
+    z-index: 1;
+}
+
+[data-mp-spotlight]:hover::before {
+    opacity: 1;
+}
+
+[data-mp-spotlight]:hover {
+    transform: translateY(-2px);
+}
+
+[data-mp-spotlight] > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* 4. Magnetic Button */
+[data-mp-magnetic] {
+    transition: transform 0.22s var(--mp-ease-spring), box-shadow 0.2s ease;
+    will-change: transform;
+}
+
+/* 5. Border Trail Subtle Shimmer (for featured KPI / cards) */
+.mp-border-trail {
+    position: relative;
+}
+
+.mp-border-trail::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--cl-accent, #4f46e5), #38bdf8, transparent);
+    background-size: 200% 100%;
+    animation: mpBorderTrail 4s linear infinite;
+}
+
+@keyframes mpBorderTrail {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Respect user accessibility settings */
+@media (prefers-reduced-motion: reduce) {
+    [data-mp-inview],
+    .mp-word,
+    [data-mp-spotlight],
+    [data-mp-magnetic],
+    .mp-border-trail::after {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+    }
+}
